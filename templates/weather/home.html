@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+
+{% block title %}Home - Weather Dashboard{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <!-- Hero Section -->
+            <div class="hero-section text-center">
+                <h1 class="display-4 mb-3">
+                    <i class="bi bi-cloud-sun text-primary"></i>
+                    Welcome to Weather Dashboard
+                </h1>
+                <p class="lead text-muted mb-4">
+                    Get real-time weather information for any city around the world
+                </p>
+                
+                <!-- Search will go here in Step 2 -->
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle"></i> 
+                    Search functionality coming in Step 2!
+                </div>
+            </div>
+
+            <!-- Features Section -->
+            <div class="row mt-5">
+                <div class="col-md-4 text-center mb-4">
+                    <div class="weather-card p-4">
+                        <i class="bi bi-search weather-icon text-primary"></i>
+                        <h5 class="mt-3">Search Weather</h5>
+                        <p class="text-muted">Find weather for any city</p>
+                    </div>
+                </div>
+                <div class="col-md-4 text-center mb-4">
+                    <div class="weather-card p-4">
+                        <i class="bi bi-star-fill weather-icon text-warning"></i>
+                        <h5 class="mt-3">Save Favorites</h5>
+                        <p class="text-muted">Keep track of your cities</p>
+                    </div>
+                </div>
+                <div class="col-md-4 text-center mb-4">
+                    <div class="weather-card p-4">
+                        <i class="bi bi-calendar3 weather-icon text-success"></i>
+                        <h5 class="mt-3">5-Day Forecast</h5>
+                        <p class="text-muted">Plan ahead with forecasts</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
