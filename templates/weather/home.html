@@ -6,47 +6,125 @@
 <div class="container">
     <div class="row justify-content-center">
         <div class="col-lg-8">
-            <!-- Hero Section -->
+            <!-- Hero Section with Search Form -->
             <div class="hero-section text-center">
                 <h1 class="display-4 mb-3">
                     <i class="bi bi-cloud-sun text-primary"></i>
-                    Welcome to Weather Dashboard
+                    Weather Dashboard
                 </h1>
                 <p class="lead text-muted mb-4">
                     Get real-time weather information for any city around the world
                 </p>
                 
-                <!-- Search will go here in Step 2 -->
-                <div class="alert alert-info">
-                    <i class="bi bi-info-circle"></i> 
-                    Search functionality coming in Step 2!
+                <!-- Search Form -->
+                <div class="search-box mt-4">
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            {{ form.city }}
+                            {% if form.city.errors %}
+                                <div class="text-danger mt-2">
+                                    {% for error in form.city.errors %}
+                                        <small>{{ error }}</small>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                            <small class="form-text text-muted d-block mt-2">
+                                {{ form.city.help_text }}
+                            </small>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary btn-lg px-5">
+                            <i class="bi bi-search"></i> Search Weather
+                        </button>
+                    </form>
                 </div>
             </div>
 
-            <!-- Features Section -->
+            <!-- Weather Display -->
+            {% if weather_data %}
+            <div class="weather-card mt-5 p-4">
+                <div class="row align-items-center">
+                    <!-- Left: Location and Icon -->
+                    <div class="col-md-6 text-center text-md-start">
+                        <h2 class="mb-1">
+                            {{ weather_data.city }}, {{ weather_data.country }}
+                        </h2>
+                        <p class="text-muted mb-3">{{ weather_data.description }}</p>
+                        <img src="http://openweathermap.org/img/wn/{{ weather_data.icon }}@4x.png" 
+                             alt="{{ weather_data.description }}"
+                             class="weather-icon-img">
+                    </div>
+                    
+                    <!-- Right: Temperature -->
+                    <div class="col-md-6 text-center">
+                        <div class="temp-display">
+                            {{ weather_data.temperature }}°C
+                        </div>
+                        <p class="text-muted mb-0">
+                            Feels like {{ weather_data.feels_like }}°C
+                        </p>
+                    </div>
+                </div>
+                
+                <!-- Weather Details Grid -->
+                <hr class="my-4">
+                
+                <div class="row text-center">
+                    <div class="col-6 col-md-3 mb-3">
+                        <i class="bi bi-droplet-fill text-info fs-3"></i>
+                        <p class="mb-0 mt-2"><strong>{{ weather_data.humidity }}%</strong></p>
+                        <small class="text-muted">Humidity</small>
+                    </div>
+                    
+                    <div class="col-6 col-md-3 mb-3">
+                        <i class="bi bi-speedometer2 text-warning fs-3"></i>
+                        <p class="mb-0 mt-2"><strong>{{ weather_data.pressure }} hPa</strong></p>
+                        <small class="text-muted">Pressure</small>
+                    </div>
+                    
+                    <div class="col-6 col-md-3 mb-3">
+                        <i class="bi bi-wind text-primary fs-3"></i>
+                        <p class="mb-0 mt-2"><strong>{{ weather_data.wind_speed }} m/s</strong></p>
+                        <small class="text-muted">Wind Speed</small>
+                    </div>
+                    
+                    <div class="col-6 col-md-3 mb-3">
+                        <i class="bi bi-cloud-fill text-secondary fs-3"></i>
+                        <p class="mb-0 mt-2"><strong>{{ weather_data.clouds }}%</strong></p>
+                        <small class="text-muted">Cloudiness</small>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Features Section (only show if no weather data) -->
+            {% if not weather_data %}
             <div class="row mt-5">
                 <div class="col-md-4 text-center mb-4">
                     <div class="weather-card p-4">
-                        <i class="bi bi-search weather-icon text-primary"></i>
+                        <i class="bi bi-search" style="font-size: 3rem; color: var(--primary-color);"></i>
                         <h5 class="mt-3">Search Weather</h5>
                         <p class="text-muted">Find weather for any city</p>
                     </div>
                 </div>
                 <div class="col-md-4 text-center mb-4">
                     <div class="weather-card p-4">
-                        <i class="bi bi-star-fill weather-icon text-warning"></i>
+                        <i class="bi bi-star-fill" style="font-size: 3rem; color: var(--warning-color);"></i>
                         <h5 class="mt-3">Save Favorites</h5>
-                        <p class="text-muted">Keep track of your cities</p>
+                        <p class="text-muted">Coming in Step 4!</p>
                     </div>
                 </div>
                 <div class="col-md-4 text-center mb-4">
                     <div class="weather-card p-4">
-                        <i class="bi bi-calendar3 weather-icon text-success"></i>
+                        <i class="bi bi-calendar3" style="font-size: 3rem; color: var(--success-color);"></i>
                         <h5 class="mt-3">5-Day Forecast</h5>
-                        <p class="text-muted">Plan ahead with forecasts</p>
+                        <p class="text-muted">Coming in Step 5!</p>
                     </div>
                 </div>
             </div>
+            {% endif %}
         </div>
     </div>
 </div>

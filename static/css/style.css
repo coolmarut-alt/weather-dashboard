@@ -68,3 +68,29 @@ footer {
     width: 3rem;
     height: 3rem;
 }
+/* Add to existing styles */
+
+.weather-icon-img {
+    width: 150px;
+    height: 150px;
+}
+
+.form-control-lg {
+    border-radius: 50px;
+    padding: 15px 25px;
+}
+
+.btn-lg {
+    border-radius: 50px;
+    padding: 12px 40px;
+}
+
+/* Weather details icons */
+.fs-3 {
+    font-size: 2rem;
+}
+
+/* Error messages */
+.text-danger small {
+    display: block;
+}
