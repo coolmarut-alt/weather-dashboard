@@ -5,7 +5,7 @@
 {% block content %}
 <div class="container">
     <div class="row justify-content-center">
-        <div class="col-lg-8">
+        <div class="col-lg-10">
             <!-- Hero Section with Search Form -->
             <div class="hero-section text-center">
                 <h1 class="display-4 mb-3">
@@ -18,7 +18,7 @@
                 
                 <!-- Search Form -->
                 <div class="search-box mt-4">
-                    <form method="post" novalidate>
+                    <form method="post" novalidate id="weatherForm">
                         {% csrf_token %}
                         
                         <div class="mb-3">
@@ -26,17 +26,23 @@
                             {% if form.city.errors %}
                                 <div class="text-danger mt-2">
                                     {% for error in form.city.errors %}
-                                        <small>{{ error }}</small>
+                                        <small><i class="bi bi-exclamation-circle"></i> {{ error }}</small><br>
                                     {% endfor %}
                                 </div>
                             {% endif %}
                             <small class="form-text text-muted d-block mt-2">
-                                {{ form.city.help_text }}
+                                <i class="bi bi-info-circle"></i> {{ form.city.help_text }}
                             </small>
                         </div>
                         
-                        <button type="submit" class="btn btn-primary btn-lg px-5">
-                            <i class="bi bi-search"></i> Search Weather
+                        <button type="submit" class="btn btn-primary btn-lg px-5" id="searchBtn">
+                            <span id="btnText">
+                                <i class="bi bi-search"></i> Search Weather
+                            </span>
+                            <span id="btnSpinner" class="d-none">
+                                <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                                Loading...
+                            </span>
                         </button>
                     </form>
                 </div>
@@ -44,14 +50,17 @@
 
             <!-- Weather Display -->
             {% if weather_data %}
-            <div class="weather-card mt-5 p-4">
+            <div class="weather-card mt-5 p-4 animate-fade-in">
                 <div class="row align-items-center">
                     <!-- Left: Location and Icon -->
                     <div class="col-md-6 text-center text-md-start">
                         <h2 class="mb-1">
+                            <i class="bi bi-geo-alt-fill text-danger"></i>
                             {{ weather_data.city }}, {{ weather_data.country }}
                         </h2>
-                        <p class="text-muted mb-3">{{ weather_data.description }}</p>
+                        <p class="text-muted mb-3">
+                            <i class="bi bi-cloud"></i> {{ weather_data.description }}
+                        </p>
                         <img src="http://openweathermap.org/img/wn/{{ weather_data.icon }}@4x.png" 
                              alt="{{ weather_data.description }}"
                              class="weather-icon-img">
@@ -62,8 +71,13 @@
                         <div class="temp-display">
                             {{ weather_data.temperature }}°C
                         </div>
-                        <p class="text-muted mb-0">
+                        <p class="text-muted mb-2">
                             Feels like {{ weather_data.feels_like }}°C
+                        </p>
+                        <p class="text-muted small mb-0">
+                            <i class="bi bi-thermometer-low"></i> Min: {{ weather_data.temp_min }}°C
+                            <span class="mx-2">|</span>
+                            <i class="bi bi-thermometer-high"></i> Max: {{ weather_data.temp_max }}°C
                         </p>
                     </div>
                 </div>
@@ -73,34 +87,120 @@
                 
                 <div class="row text-center">
                     <div class="col-6 col-md-3 mb-3">
-                        <i class="bi bi-droplet-fill text-info fs-3"></i>
-                        <p class="mb-0 mt-2"><strong>{{ weather_data.humidity }}%</strong></p>
-                        <small class="text-muted">Humidity</small>
+                        <div class="weather-detail-card p-3">
+                            <i class="bi bi-droplet-fill text-info fs-3"></i>
+                            <p class="mb-0 mt-2 fw-bold">{{ weather_data.humidity }}%</p>
+                            <small class="text-muted">Humidity</small>
+                        </div>
                     </div>
                     
                     <div class="col-6 col-md-3 mb-3">
-                        <i class="bi bi-speedometer2 text-warning fs-3"></i>
-                        <p class="mb-0 mt-2"><strong>{{ weather_data.pressure }} hPa</strong></p>
-                        <small class="text-muted">Pressure</small>
+                        <div class="weather-detail-card p-3">
+                            <i class="bi bi-speedometer2 text-warning fs-3"></i>
+                            <p class="mb-0 mt-2 fw-bold">{{ weather_data.pressure }} hPa</p>
+                            <small class="text-muted">Pressure</small>
+                        </div>
                     </div>
                     
                     <div class="col-6 col-md-3 mb-3">
-                        <i class="bi bi-wind text-primary fs-3"></i>
-                        <p class="mb-0 mt-2"><strong>{{ weather_data.wind_speed }} m/s</strong></p>
-                        <small class="text-muted">Wind Speed</small>
+                        <div class="weather-detail-card p-3">
+                            <i class="bi bi-wind text-primary fs-3"></i>
+                            <p class="mb-0 mt-2 fw-bold">{{ weather_data.wind_speed }} m/s</p>
+                            <small class="text-muted">Wind Speed</small>
+                        </div>
                     </div>
                     
                     <div class="col-6 col-md-3 mb-3">
-                        <i class="bi bi-cloud-fill text-secondary fs-3"></i>
-                        <p class="mb-0 mt-2"><strong>{{ weather_data.clouds }}%</strong></p>
-                        <small class="text-muted">Cloudiness</small>
+                        <div class="weather-detail-card p-3">
+                            <i class="bi bi-cloud-fill text-secondary fs-3"></i>
+                            <p class="mb-0 mt-2 fw-bold">{{ weather_data.clouds }}%</p>
+                            <small class="text-muted">Cloudiness</small>
+                        </div>
                     </div>
+                </div>
+                
+                <!-- Add to Favorites Button -->
+                <div class="text-center mt-4">
+                    <form method="post" class="d-inline">
+                        {% csrf_token %}
+                        <input type="hidden" name="add_to_favorites" value="1">
+                        <input type="hidden" name="city_name" value="{{ weather_data.city }}">
+                        <input type="hidden" name="country_code" value="{{ weather_data.country }}">
+                        <button type="submit" class="btn btn-success btn-lg">
+                            <i class="bi bi-star-fill"></i> Add to Favorites
+                        </button>
+                    </form>
                 </div>
             </div>
             {% endif %}
 
-            <!-- Features Section (only show if no weather data) -->
-            {% if not weather_data %}
+            <!-- Favorite Cities Section -->
+            {% if favorite_cities.count > 0 %}
+            <div class="mt-5">
+                {% if favorite_cities.count > 0 %}
+                <h3 class="text-white mb-4">
+                    <i class="bi bi-star-fill text-warning"></i> Your Favorite Cities
+                </h3>
+                <div class="row">
+                    {% for city in favorite_cities %}
+                    <div class="col-md-6 col-lg-4 mb-3">
+                        <div class="weather-card p-3">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <h5 class="mb-0">
+                                    <i class="bi bi-geo-alt-fill text-danger"></i>
+                                    {{ city.name }}
+                                    {% if city.country_code %}
+                                        <small class="text-muted">({{ city.country_code }})</small>
+                                    {% endif %}
+                                </h5>
+                                
+                                <!-- Remove button -->
+                                <form method="post" class="d-inline">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="remove_from_favorites" value="1">
+                                    <input type="hidden" name="city_id" value="{{ city.id }}">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" 
+                                            onclick="return confirm('Remove {{ city.name }} from favorites?')">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                            
+                            <p class="text-muted small mb-2">
+                                <i class="bi bi-clock"></i> Added: {{ city.added_on|date:"M d, Y" }}
+                            </p>
+                            
+                            {% if city.last_checked %}
+                            <p class="text-muted small mb-3">
+                                <i class="bi bi-check-circle"></i> Last checked: {{ city.last_checked|timesince }} ago
+                            </p>
+                            {% endif %}
+                            
+                            <!-- Quick search button -->
+                            <form method="post">
+                                {% csrf_token %}
+                                <input type="hidden" name="quick_search" value="1">
+                                <input type="hidden" name="city_id" value="{{ city.id }}">
+                                <button type="submit" class="btn btn-primary btn-sm w-100">
+                                    <i class="bi bi-cloud-sun"></i> Check Weather
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <!-- No favorites yet -->
+                <div class="alert alert-info text-center">
+                    <i class="bi bi-info-circle"></i> 
+                    You haven't added any favorite cities yet. Search for a city and click "Add to Favorites"!
+                </div>
+                {% endif %}
+            </div>
+            {% endif %}
+
+            <!-- Features Section (only show if no weather data and no favorites) -->
+            {% if not weather_data and not favorite_cities %}
             <div class="row mt-5">
                 <div class="col-md-4 text-center mb-4">
                     <div class="weather-card p-4">
@@ -113,7 +213,7 @@
                     <div class="weather-card p-4">
                         <i class="bi bi-star-fill" style="font-size: 3rem; color: var(--warning-color);"></i>
                         <h5 class="mt-3">Save Favorites</h5>
-                        <p class="text-muted">Coming in Step 4!</p>
+                        <p class="text-muted">Quick access to your cities</p>
                     </div>
                 </div>
                 <div class="col-md-4 text-center mb-4">
@@ -128,4 +228,22 @@
         </div>
     </div>
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Loading spinner functionality
+    document.getElementById('weatherForm').addEventListener('submit', function() {
+        const btnText = document.getElementById('btnText');
+        const btnSpinner = document.getElementById('btnSpinner');
+        const searchBtn = document.getElementById('searchBtn');
+        
+        // Show spinner, hide text
+        btnText.classList.add('d-none');
+        btnSpinner.classList.remove('d-none');
+        
+        // Disable button to prevent double submission
+        searchBtn.disabled = true;
+    });
+</script>
 {% endblock %}
